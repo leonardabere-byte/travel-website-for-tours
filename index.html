@@ -1,103 +1,1052 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f7f6f1">
-  <meta name="description" content="Discover Cameroon with Wild Cameroon: thoughtful trips, local guides, and unforgettable places from rainforest to coast.">
-  <title>Wild Cameroon | Find your own wild</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css">
-  <script src="script.js" defer></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#17324f">
+  <meta name="description" content="Find trusted shops, products and local sellers in Douala, Cameroon.">
+  <title>FindShop Cameroon — Discover local shops</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+  <script src="supabase.js"></script>
+  <style>
+    :root {
+      --green: #17324f;
+      --green-dark: #10243a;
+      --green-soft: #eaf0f6;
+      --orange: #f28c28;
+      --ink: #172a3d;
+      --muted: #718092;
+      --line: #e5eaf0;
+      --paper: #ffffff;
+      --page: #f7f9fc;
+      --shadow: 0 12px 35px rgba(23, 50, 79, .09);
+      --radius: 20px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 92px; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--page);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    button, input, select { font: inherit; }
+    button, a { -webkit-tap-highlight-color: transparent; }
+    a { color: inherit; text-decoration: none; }
+    .container { width: min(1160px, calc(100% - 48px)); margin-inline: auto; }
+
+    .site-header {
+      position: sticky;
+      z-index: 20;
+      top: 0;
+      border-bottom: 1px solid rgba(226, 234, 228, .85);
+      background: rgba(255, 255, 255, .92);
+      backdrop-filter: blur(14px);
+    }
+    .header-inner { min-height: 76px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+    .brand { display: inline-flex; align-items: center; gap: 10px; white-space: nowrap; font-size: 17px; font-weight: 800; letter-spacing: -.55px; }
+    .brand-mark {
+      width: 38px; height: 38px; display: grid; place-items: center; border-radius: 13px;
+      color: white; background: var(--green);
+    }
+    .brand-mark svg { width: 22px; height: 22px; }
+    .brand span span { color: var(--green); }
+    .main-nav { display: flex; align-items: center; gap: 28px; color: #536159; font-size: 13px; font-weight: 600; }
+    .main-nav a:hover, .footer-links a:hover { color: var(--green); }
+    .button {
+      min-height: 44px; display: inline-flex; align-items: center; justify-content: center; gap: 9px;
+      padding: 0 18px; border: 0; border-radius: 12px; cursor: pointer; font-weight: 700;
+      transition: transform .18s ease, box-shadow .18s ease, background .18s ease;
+    }
+    .button:hover { transform: translateY(-2px); }
+    .button-primary { color: white; background: var(--orange); box-shadow: 0 7px 17px rgba(232, 135, 54, .23); }
+    .button-primary:hover { background: #d9771d; }
+    .header-cta { min-height: 42px; padding-inline: 16px; font-size: 12px; }
+    .mobile-menu { display: none; width: 42px; height: 42px; border: 1px solid var(--line); border-radius: 12px; background: white; color: var(--ink); cursor: pointer; }
+
+    .hero { padding: 56px 0 54px; overflow: hidden; }
+    .hero-panel {
+      position: relative; min-height: 355px; display: grid; grid-template-columns: 1.15fr .85fr; align-items: center;
+      gap: 26px; padding: 48px 56px; overflow: hidden; border-radius: 28px;
+      color: white; background: linear-gradient(115deg, #122941 0%, #173b5b 62%, #205276 100%);
+      box-shadow: 0 22px 50px rgba(23, 50, 79, .2);
+    }
+    .hero-panel::before, .hero-panel::after { position: absolute; content: ""; border: 1px solid rgba(255,255,255,.1); border-radius: 50%; pointer-events: none; }
+    .hero-panel::before { width: 470px; height: 470px; right: 3%; top: -250px; }
+    .hero-panel::after { width: 340px; height: 340px; right: 12%; bottom: -240px; }
+    .hero-copy { position: relative; z-index: 1; max-width: 580px; }
+    .eyebrow { display: inline-flex; align-items: center; gap: 8px; margin-bottom: 17px; color: #d9f0df; font-size: 11px; font-weight: 800; letter-spacing: 1.5px; text-transform: uppercase; }
+    .eyebrow-dot { width: 7px; height: 7px; border-radius: 50%; background: #ffb364; box-shadow: 0 0 0 5px rgba(255,179,100,.15); }
+    h1 { max-width: 560px; margin: 0; font-size: clamp(38px, 5vw, 58px); line-height: 1.04; letter-spacing: -2.7px; }
+    .hero-copy > p { max-width: 460px; margin: 17px 0 25px; color: #d7e9dd; font-size: 15px; line-height: 1.7; }
+    .search-box {
+      max-width: 550px; min-height: 62px; display: flex; align-items: center; gap: 12px;
+      padding: 7px 8px 7px 18px; border: 1px solid rgba(255,255,255,.45); border-radius: 15px;
+      background: white; box-shadow: 0 12px 28px rgba(10, 52, 33, .18);
+    }
+    .search-box svg { flex: 0 0 auto; color: #718078; }
+    .search-box input { width: 100%; min-width: 0; border: 0; outline: 0; color: var(--ink); background: transparent; font-size: 13px; }
+    .search-box input::placeholder { color: #8b9690; }
+    .search-box .button { min-height: 46px; padding-inline: 17px; border-radius: 11px; font-size: 12px; white-space: nowrap; }
+    .hero-note { display: flex; align-items: center; gap: 8px; margin-top: 16px; color: #d8e9de; font-size: 11px; }
+    .hero-note svg { color: #ffbc76; }
+    .hero-art { position: relative; z-index: 1; height: 260px; display: grid; place-items: center; }
+    .map-illustration { position: relative; width: min(100%, 350px); aspect-ratio: 1.25; transform: rotate(-5deg); }
+    .map-shape { position: absolute; inset: 5% 2%; overflow: hidden; border: 8px solid rgba(255,255,255,.22); border-radius: 48% 42% 46% 38%; background: #e9f1dd; box-shadow: 0 20px 36px rgba(6,43,27,.25); }
+    .map-shape::before, .map-shape::after { position: absolute; content: ""; background: #d1e4c8; }
+    .map-shape::before { width: 150%; height: 14px; top: 49%; left: -20%; transform: rotate(-28deg); box-shadow: 0 35px 0 #d1e4c8, 0 -43px 0 #d1e4c8; }
+    .map-shape::after { width: 14px; height: 150%; left: 50%; top: -20%; transform: rotate(28deg); box-shadow: 30px 0 0 #d1e4c8, -38px 0 0 #d1e4c8; }
+    .map-river { position: absolute; z-index: 1; width: 130%; height: 26px; left: -10%; top: 33%; transform: rotate(22deg); border-radius: 50%; background: #c1e0e5; }
+    .map-path { position: absolute; z-index: 2; width: 62%; height: 56%; left: 19%; top: 22%; border: 3px dashed #89aa83; border-right-color: transparent; border-bottom-color: transparent; border-radius: 50%; transform: rotate(30deg); }
+    .pin { position: absolute; z-index: 4; width: 43px; height: 43px; display: grid; place-items: center; border: 4px solid white; border-radius: 50% 50% 50% 5px; color: white; background: var(--orange); box-shadow: 0 5px 13px rgba(51, 70, 53, .25); transform: rotate(-45deg); }
+    .pin svg { width: 18px; transform: rotate(45deg); }
+    .pin-one { top: 29%; left: 28%; }
+    .pin-two { top: 54%; left: 63%; width: 36px; height: 36px; background: var(--green); }
+    .map-label { position: absolute; z-index: 5; padding: 7px 11px; border-radius: 9px; color: var(--ink); background: white; box-shadow: 0 5px 15px rgba(29, 57, 39, .12); font-size: 10px; font-weight: 800; transform: rotate(5deg); }
+    .label-one { top: 18%; left: 3%; }
+    .label-two { right: 2%; bottom: 17%; }
+    .floating-card { position: absolute; z-index: 5; right: -2%; bottom: 0; display: flex; align-items: center; gap: 10px; padding: 12px 15px; border-radius: 14px; color: var(--ink); background: white; box-shadow: 0 12px 25px rgba(13, 49, 31, .22); transform: rotate(3deg); }
+    .floating-card-icon { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 10px; color: var(--green); background: var(--green-soft); }
+    .floating-card strong { display: block; font-size: 11px; }
+    .floating-card small { display: block; margin-top: 3px; color: var(--muted); font-size: 9px; }
+
+    .section { padding: 43px 0 58px; }
+    .section-heading { display: flex; align-items: end; justify-content: space-between; gap: 20px; margin-bottom: 23px; }
+    .section-kicker { margin: 0 0 8px; color: var(--green); font-size: 10px; font-weight: 800; letter-spacing: 1.4px; text-transform: uppercase; }
+    h2 { margin: 0; font-size: clamp(25px, 3vw, 34px); line-height: 1.15; letter-spacing: -1.2px; }
+    .section-subtitle { margin: 9px 0 0; color: var(--muted); font-size: 13px; line-height: 1.6; }
+    .filter-panel { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 20px; padding: 13px 15px; border: 1px solid var(--line); border-radius: 16px; background: white; }
+    .filter-groups { display: flex; flex-wrap: wrap; gap: 13px; }
+    .filter-group { display: flex; align-items: center; gap: 9px; }
+    .filter-label { color: var(--muted); font-size: 11px; font-weight: 700; }
+    .filter-group select { min-width: 125px; padding: 9px 32px 9px 11px; border: 1px solid var(--line); border-radius: 10px; outline: none; color: var(--ink); background: #fff; font-size: 11px; font-weight: 700; cursor: pointer; }
+    .filter-group select:focus, .search-box:focus-within { outline: 3px solid rgba(243, 154, 69, .28); }
+    .results-count { color: var(--muted); font-size: 11px; white-space: nowrap; }
+    .results-count strong { color: var(--ink); }
+    .shop-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+    .shop-card { overflow: hidden; border: 1px solid rgba(225, 233, 227, .95); border-radius: var(--radius); background: white; box-shadow: 0 5px 18px rgba(30, 55, 40, .045); transition: transform .2s ease, box-shadow .2s ease; }
+    .shop-card:hover { transform: translateY(-4px); box-shadow: var(--shadow); }
+    .shop-image { position: relative; height: 190px; overflow: hidden; background: linear-gradient(135deg, #dcebdc, #f8e9d8); }
+    .shop-image img { width: 100%; height: 100%; display: block; object-fit: cover; transition: transform .4s ease; }
+    .shop-card:hover .shop-image img { transform: scale(1.04); }
+    .image-tag { position: absolute; top: 13px; left: 13px; padding: 7px 10px; border: 1px solid rgba(255,255,255,.55); border-radius: 9px; color: #22362a; background: rgba(255,255,255,.91); font-size: 10px; font-weight: 800; backdrop-filter: blur(6px); }
+    .city-tag { position: absolute; right: 13px; bottom: 13px; display: inline-flex; align-items: center; gap: 5px; padding: 7px 10px; border-radius: 9px; color: white; background: rgba(22, 46, 31, .82); font-size: 10px; font-weight: 700; backdrop-filter: blur(7px); }
+    .city-tag svg { width: 12px; height: 12px; }
+    .shop-content { padding: 16px 16px 15px; }
+    .shop-title-row { display: flex; align-items: start; justify-content: space-between; gap: 8px; }
+    .shop-title-row h3 { margin: 0; font-size: 16px; letter-spacing: -.4px; }
+    .status { display: inline-flex; align-items: center; gap: 5px; padding-top: 3px; font-size: 9px; font-weight: 800; white-space: nowrap; }
+    .status::before { width: 7px; height: 7px; border-radius: 50%; content: ""; background: currentColor; }
+    .status.open { color: #268351; }
+    .status.closed { color: #c36c43; }
+    .shop-location { display: flex; align-items: center; gap: 5px; margin-top: 8px; color: var(--muted); font-size: 11px; }
+    .shop-location svg { width: 13px; height: 13px; color: var(--green); }
+    .shop-meta { display: flex; align-items: center; justify-content: space-between; margin-top: 13px; padding-top: 12px; border-top: 1px solid #f0f3f0; }
+    .rating { display: inline-flex; align-items: center; gap: 5px; color: #e49337; font-size: 12px; font-weight: 800; }
+    .rating span { color: var(--muted); font-size: 10px; font-weight: 600; }
+    .product-hint { color: #8b9690; font-size: 10px; }
+    .shop-actions { display: grid; grid-template-columns: 1.1fr .8fr .95fr; gap: 7px; margin-top: 14px; }
+    .shop-action { min-height: 36px; display: inline-flex; align-items: center; justify-content: center; gap: 5px; padding: 0 7px; border: 1px solid var(--line); border-radius: 9px; color: #405047; background: white; font-size: 9px; font-weight: 750; cursor: pointer; transition: background .16s ease, border-color .16s ease; }
+    .shop-action:hover { border-color: #b7d4c0; background: #f4faf5; }
+    .shop-action.map-action { border-color: #d8eadc; color: var(--green); background: #f3f8f3; }
+    .shop-action svg { width: 13px; height: 13px; }
+    .empty-state { grid-column: 1 / -1; padding: 56px 20px; border: 1px dashed #cbd9ce; border-radius: var(--radius); color: var(--muted); background: white; text-align: center; }
+    .empty-state strong { display: block; margin-bottom: 7px; color: var(--ink); font-size: 16px; }
+    .empty-state button { margin-top: 13px; border: 0; color: var(--green); background: transparent; font-weight: 800; cursor: pointer; }
+
+    .cities-section { padding: 55px 0 63px; background: #eef3f8; }
+    .city-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+    .city-card { position: relative; min-height: 186px; display: flex; flex-direction: column; justify-content: end; padding: 23px; overflow: hidden; border: 0; border-radius: 19px; color: white; background-position: center; background-size: cover; box-shadow: 0 9px 24px rgba(22, 47, 31, .1); text-align: left; cursor: pointer; transition: transform .2s ease; }
+    .city-card:hover { transform: translateY(-4px); }
+    .city-card::before { position: absolute; inset: 0; content: ""; background: linear-gradient(0deg, rgba(10, 33, 22, .82), rgba(11, 40, 26, .03) 85%); }
+    .city-card > * { position: relative; z-index: 1; }
+    .city-card .city-small { margin-bottom: 5px; color: #d9f0df; font-size: 10px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; }
+    .city-card strong { font-size: 24px; letter-spacing: -.7px; }
+    .city-card .city-count { display: flex; align-items: center; justify-content: space-between; margin-top: 7px; color: #e8f2eb; font-size: 11px; }
+    .city-card .arrow-circle { width: 29px; height: 29px; display: grid; place-items: center; border: 1px solid rgba(255,255,255,.5); border-radius: 50%; }
+
+    .how-section { padding: 67px 0 72px; }
+    .steps-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 29px; }
+    .step-card { position: relative; min-height: 180px; padding: 23px; border: 1px solid var(--line); border-radius: 17px; background: white; }
+    .step-number { width: 39px; height: 39px; display: grid; place-items: center; border-radius: 12px; color: var(--green); background: var(--green-soft); font-size: 13px; font-weight: 900; }
+    .step-card h3 { margin: 18px 0 7px; font-size: 15px; }
+    .step-card p { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.65; }
+    .step-arrow { position: absolute; top: 35px; right: 22px; color: #c2cec5; font-size: 19px; }
+
+    .owner-section { padding: 0 0 67px; }
+    .owner-panel { display: flex; align-items: center; justify-content: space-between; gap: 25px; padding: 34px 40px; border-radius: 21px; background: #fff0df; }
+    .owner-copy { max-width: 620px; }
+    .owner-copy .section-kicker { color: #b66524; }
+    .owner-copy p { margin: 9px 0 0; color: #735d49; font-size: 13px; line-height: 1.65; }
+    .owner-panel .button { flex: 0 0 auto; background: var(--orange); box-shadow: 0 7px 17px rgba(232, 135, 54, .2); }
+    .owner-panel .button:hover { background: #d57527; }
+
+    .feedback-section { padding: 0 0 67px; }
+    .feedback-panel {
+      display: grid; grid-template-columns: .85fr 1.15fr; gap: 36px; padding: 38px;
+      border: 1px solid var(--line); border-radius: 24px; background: white; box-shadow: 0 12px 35px rgba(23,50,79,.055);
+    }
+    .feedback-copy { align-self: start; }
+    .feedback-copy p:last-child { max-width: 390px; margin: 12px 0 0; color: var(--muted); font-size: 13px; line-height: 1.7; }
+    .feedback-rating { display: flex; align-items: center; gap: 7px; margin-top: 22px; }
+    .feedback-rating-label { color: var(--muted); font-size: 11px; font-weight: 700; }
+    .star-button { width: 38px; height: 38px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 10px; color: #b8c1ca; background: #fff; font-size: 19px; cursor: pointer; transition: .15s ease; }
+    .star-button:hover, .star-button.active { border-color: #ffc27a; color: #e49337; background: #fff8ed; }
+    .feedback-form { display: grid; gap: 12px; }
+    .feedback-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .feedback-form label { display: grid; gap: 7px; color: #49584e; font-size: 10px; font-weight: 800; }
+    .feedback-form input, .feedback-form textarea {
+      width: 100%; border: 1px solid var(--line); border-radius: 11px; outline: none; color: var(--ink); background: white; font-size: 12px;
+    }
+    .feedback-form input { min-height: 44px; padding: 0 12px; }
+    .feedback-form textarea { min-height: 112px; resize: vertical; padding: 12px; line-height: 1.55; }
+    .feedback-form input:focus, .feedback-form textarea:focus { border-color: #85b395; box-shadow: 0 0 0 3px rgba(23,107,69,.1); }
+    .feedback-form .button { justify-self: start; margin-top: 2px; }
+    .feedback-list { display: grid; gap: 10px; margin-top: 16px; }
+    .feedback-item { padding: 13px 14px; border: 1px solid #edf1f3; border-radius: 12px; background: #fbfcfd; }
+    .feedback-item-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .feedback-item strong { font-size: 12px; }
+    .feedback-item-stars { color: #e49337; font-size: 11px; letter-spacing: 1px; }
+    .feedback-item p { margin: 7px 0 0; color: #68758a; font-size: 11px; line-height: 1.55; }
+    .feedback-empty { margin: 16px 0 0; color: var(--muted); font-size: 11px; }
+
+    .site-footer { color: #e9eff6; background: #122941; }
+    .footer-main { display: flex; align-items: center; justify-content: space-between; gap: 25px; padding: 30px 0; }
+    .footer-brand { color: white; }
+    .footer-brand .brand-mark { color: var(--green); background: #e5f1e7; }
+    .footer-brand .brand span span { color: #ffb567; }
+    .footer-links { display: flex; align-items: center; gap: 24px; color: #d1dce8; font-size: 11px; font-weight: 600; }
+    .footer-links a:hover { color: white; }
+    .footer-bottom { display: flex; justify-content: space-between; gap: 20px; padding: 15px 0 20px; border-top: 1px solid rgba(255,255,255,.13); color: #a9beb0; font-size: 10px; }
+    .toast { position: fixed; z-index: 50; right: 24px; bottom: 24px; max-width: min(380px, calc(100% - 32px)); padding: 14px 18px; border: 1px solid rgba(255,255,255,.14); border-radius: 12px; color: white; background: #173d2b; box-shadow: 0 12px 30px rgba(0,0,0,.2); font-size: 12px; line-height: 1.5; opacity: 0; pointer-events: none; transform: translateY(12px); transition: opacity .2s ease, transform .2s ease; }
+    .toast.visible { opacity: 1; transform: translateY(0); }
+    .modal-backdrop { position: fixed; z-index: 40; inset: 0; display: none; place-items: center; padding: 20px; background: rgba(13, 31, 21, .58); }
+    .modal-backdrop.open { display: grid; }
+    .modal { position: relative; width: min(480px, 100%); padding: 28px; border-radius: 20px; background: white; box-shadow: 0 24px 70px rgba(0,0,0,.22); }
+    .modal h2 { padding-right: 35px; font-size: 25px; }
+    .modal > p { margin: 10px 0 19px; color: var(--muted); font-size: 12px; line-height: 1.6; }
+    .modal-close { position: absolute; top: 17px; right: 17px; width: 35px; height: 35px; border: 1px solid var(--line); border-radius: 10px; color: var(--muted); background: white; font-size: 19px; cursor: pointer; }
+    .shop-form { display: grid; gap: 12px; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .shop-form label { display: grid; gap: 6px; color: #49584e; font-size: 10px; font-weight: 800; }
+    .shop-form input, .shop-form select { width: 100%; min-height: 42px; padding: 0 11px; border: 1px solid var(--line); border-radius: 10px; outline: none; color: var(--ink); background: white; font-size: 12px; }
+    .shop-form input:focus, .shop-form select:focus { border-color: #85b395; box-shadow: 0 0 0 3px rgba(23,107,69,.1); }
+    .form-note { margin: 1px 0 0; color: var(--muted); font-size: 10px; line-height: 1.55; }
+    .shop-form .button { width: 100%; margin-top: 2px; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+    .map-section { padding: 56px 0 62px; background: #eef3f8; }
+    .map-search { width: min(440px, 100%); min-height: 46px; display: flex; align-items: center; gap: 10px; padding: 0 14px; border: 1px solid var(--line); border-radius: 12px; background: white; }
+    .map-search input { width: 100%; min-width: 0; border: 0; outline: 0; color: var(--ink); background: transparent; font-size: 12px; }
+    .map-filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 14px; }
+    .map-filter-btn { padding: 8px 15px; border: 1px solid #dfe6ee; border-radius: 999px; color: #526276; background: white; font-size: 11px; font-weight: 750; cursor: pointer; transition: .18s ease; }
+    .map-filter-btn:hover { border-color: var(--orange); color: var(--green); }
+    .map-filter-btn.active { border-color: var(--green); color: white; background: var(--green); }
+    .map-frame { height: 470px; overflow: hidden; border: 5px solid white; border-radius: 20px; background: #dce5eb; box-shadow: var(--shadow); }
+    #shopMap { width: 100%; height: 100%; }
+    .map-info { display: flex; justify-content: space-between; gap: 16px; margin-top: 12px; color: var(--muted); font-size: 11px; }
+    .map-results-count { color: var(--green); font-weight: 800; }
+    .map-legend { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 10px; color: var(--muted); font-size: 10px; font-weight: 700; }
+    .map-legend span { display: inline-flex; align-items: center; gap: 6px; }
+    .legend-dot { width: 9px; height: 9px; display: inline-block; border-radius: 50%; }
+    .legend-buea { background: #2873a6; }
+    .legend-douala { background: #f28c28; }
+    .legend-yaounde { background: #17324f; }
+    .leaflet-popup-content-wrapper { border-radius: 12px; }
+    .leaflet-popup-content { margin: 12px 14px; font-family: inherit; font-size: 12px; line-height: 1.65; }
+    .leaflet-popup-content strong { color: var(--green); font-size: 13px; }
+    .map-popup-category { color: #be671b; font-weight: 750; }
+    .pricing-section { padding: 68px 0 72px; }
+    .pricing-card { position: relative; display: flex; flex-direction: column; min-height: 100%; }
+    .pricing-card-popular { border: 2px solid var(--orange); transform: translateY(-8px); }
+    .pricing-list { display: grid; gap: 13px; margin: 23px 0 28px; padding: 0; list-style: none; }
+    .pricing-list li { display: flex; align-items: start; gap: 10px; color: #526276; font-size: 13px; line-height: 1.5; }
+    .pricing-list li::before { content: "✓"; flex: 0 0 auto; color: #e57c20; font-size: 14px; font-weight: 900; }
+    .pricing-cta { margin-top: auto; }
+    .commission-note { border: 1px solid #dce5ee; border-radius: 16px; }
+
+    @media (max-width: 900px) {
+      .hero-panel { padding: 42px 38px; }
+      .hero-art { transform: scale(.9); }
+      .main-nav { gap: 17px; }
+      .shop-grid { gap: 14px; }
+      .shop-image { height: 165px; }
+      .shop-content { padding: 14px 13px; }
+      .shop-title-row h3 { font-size: 14px; }
+      .shop-actions { gap: 5px; }
+      .shop-action { font-size: 8px; }
+      .pricing-card-popular { transform: none; }
+    }
+    @media (max-width: 800px) {
+      .header-inner { gap: 10px; }
+      .main-nav { gap: 9px; font-size: 11px; }
+    }
+    @media (max-width: 700px) {
+      .container { width: min(100% - 32px, 540px); }
+      .header-inner { min-height: 66px; gap: 10px; }
+      .brand { font-size: 15px; }
+      .brand-mark { width: 35px; height: 35px; }
+      .mobile-menu { display: grid; place-items: center; margin-left: auto; }
+      .main-nav { position: absolute; top: 65px; left: 0; right: 0; display: none; align-items: stretch; gap: 0; padding: 9px 16px 15px; border-bottom: 1px solid var(--line); background: white; box-shadow: 0 12px 20px rgba(27,55,39,.08); }
+      .main-nav.open { display: flex; flex-direction: column; }
+      .main-nav a { padding: 12px 5px; }
+      .header-cta { min-height: 39px; padding-inline: 12px; font-size: 10px; }
+      .hero { padding: 25px 0 28px; }
+      .hero-panel { min-height: 0; display: block; padding: 33px 23px 26px; border-radius: 22px; }
+      h1 { max-width: 410px; font-size: clamp(38px, 10vw, 49px); letter-spacing: -2px; }
+      .hero-copy > p { margin: 14px 0 19px; font-size: 13px; }
+      .search-box { min-height: 56px; gap: 8px; padding-left: 12px; }
+      .search-box input { font-size: 11px; }
+      .search-box .button { min-height: 42px; padding-inline: 11px; font-size: 10px; }
+      .hero-art { height: 165px; margin: 18px auto -4px; transform: scale(.76); transform-origin: center; }
+      .map-illustration { width: 300px; }
+      .section { padding: 35px 0 43px; }
+      .section-heading { align-items: start; margin-bottom: 18px; }
+      .section-subtitle { max-width: 300px; font-size: 12px; }
+      .filter-panel { align-items: stretch; flex-direction: column; padding: 12px; }
+      .filter-groups { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+      .filter-group { display: grid; gap: 6px; }
+      .filter-group select { width: 100%; min-width: 0; }
+      .results-count { align-self: flex-end; }
+      .shop-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+      .shop-image { height: 138px; }
+      .image-tag, .city-tag { padding: 6px 8px; font-size: 9px; }
+      .shop-content { padding: 12px 11px; }
+      .shop-title-row { display: block; }
+      .shop-title-row h3 { font-size: 13px; }
+      .status { margin-top: 5px; padding-top: 0; }
+      .shop-location { align-items: start; font-size: 10px; line-height: 1.4; }
+      .shop-meta { margin-top: 10px; padding-top: 10px; }
+      .product-hint { display: none; }
+      .shop-actions { grid-template-columns: 1fr 1fr; margin-top: 11px; }
+      .shop-action { min-height: 34px; font-size: 9px; }
+      .shop-action.map-action { grid-column: 1 / -1; }
+      .cities-section { padding: 40px 0 45px; }
+      .city-grid { grid-template-columns: 1fr; gap: 12px; }
+      .city-card { min-height: 150px; }
+      .how-section { padding: 46px 0 50px; }
+      .steps-grid { grid-template-columns: 1fr; gap: 11px; margin-top: 20px; }
+      .step-card { min-height: 0; padding: 18px; }
+      .step-card h3 { margin-top: 13px; }
+      .step-arrow { top: 27px; }
+      .owner-section { padding-bottom: 45px; }
+      .owner-panel { align-items: start; flex-direction: column; padding: 25px 21px; }
+      .owner-panel .button { width: 100%; }
+      .feedback-section { padding-bottom: 45px; }
+      .feedback-panel { grid-template-columns: 1fr; gap: 24px; padding: 24px 20px; }
+      .feedback-fields { grid-template-columns: 1fr; }
+      .feedback-form .button { width: 100%; }
+      .map-section { padding: 41px 0 46px; }
+      .map-frame { height: 390px; border-width: 3px; border-radius: 15px; }
+      .map-info { flex-direction: column; gap: 5px; }
+      .pricing-section { padding: 48px 0 52px; }
+      .footer-main { align-items: start; flex-direction: column; padding: 25px 0; }
+      .footer-links { flex-wrap: wrap; gap: 14px 20px; }
+      .footer-bottom { flex-direction: column; gap: 7px; }
+    }
+    @media (max-width: 390px) {
+      .container { width: calc(100% - 24px); }
+      .header-cta { padding-inline: 9px; font-size: 9px; }
+      .brand { gap: 7px; font-size: 13px; }
+      .header-inner { gap: 7px; }
+      .shop-image { height: 118px; }
+      .shop-actions { gap: 4px; }
+      .shop-action { padding-inline: 4px; font-size: 8px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+    }
+  </style>
 </head>
 <body>
-  <div class="topline">A little further off the map. <span>Right where you belong.</span></div>
   <header class="site-header">
-    <nav class="nav shell" aria-label="Main navigation">
-      <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">✳</span> WILD CAMEROON</a>
-      <button class="menu-toggle" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="nav-links">☰</button>
-      <div class="nav-links" id="nav-links">
-        <a aria-current="page" href="index.html">Home</a>
-        <a href="about.html">About</a>
-        <a href="services.html">Services</a>
-        <a href="contact.html">Contact &amp; Details</a>
-      </div>
-      <a class="nav-cta" href="contact.html">Plan your trip <span aria-hidden="true">↗</span></a>
-    </nav>
+    <div class="container header-inner">
+      <a class="brand" href="#home" aria-label="FindShop Cameroon home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M12 21s7-6.1 7-12a7 7 0 1 0-14 0c0 5.9 7 12 7 12Z" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="9" r="2.4" stroke="currentColor" stroke-width="2"/></svg>
+        </span>
+        <span>FindShop <span>Cameroon</span></span>
+      </a>
+      <button class="mobile-menu" id="menuToggle" type="button" aria-label="Toggle navigation" aria-expanded="false">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+      <nav class="main-nav" id="mainNav" aria-label="Main navigation">
+        <a href="#home">Home</a>
+        <a href="#shops">Shops</a>
+        <a href="#map">Map</a>
+        <a href="#cities">Cities</a>
+        <a href="#pricing">Pricing</a>
+        <a href="#about">About</a>
+        <a href="#feedback">Feedback</a>
+        <a href="login.html">Log in</a>
+        <a href="registration.html">Register</a>
+      </nav>
+      <button class="button button-primary header-cta add-shop-trigger" type="button">Add Your Shop <span aria-hidden="true">↗</span></button>
+    </div>
   </header>
 
   <main>
-    <section class="hero hero-home">
-      <div class="shell hero-inner">
-        <p class="eyebrow">Central Africa, wonderfully unhurried</p>
-        <h1>Find your<br><em>own wild.</em></h1>
-        <p class="hero-copy">Rainforest mornings. Mountain air. A coastline that goes on and on. Come meet the Cameroon that stays with you.</p>
-        <a class="button button-light" href="services.html">Explore our journeys <span aria-hidden="true">↗</span></a>
-      </div>
-      <div class="hero-caption">06° 00′ N &nbsp; 12° 00′ E &nbsp; — &nbsp; CAMEROON</div>
-    </section>
-
-    <section class="shell intro">
-      <div>
-        <p class="eyebrow">A country of many worlds</p>
-        <h2>They call it <em>Africa in miniature.</em><br>You'll see why.</h2>
-      </div>
-      <div class="intro-copy">
-        <p>In Cameroon, every road opens onto somewhere completely different. Climb a living volcano, drift into the rainforest, share a meal in a mountain village, or watch the sun melt into the Atlantic.</p>
-        <p>Come curious. Leave connected.</p>
-        <a class="text-link" href="about.html">Get to know the place <span aria-hidden="true">→</span></a>
-      </div>
-    </section>
-
-    <section class="shell section-block">
-      <div class="section-head">
-        <div><p class="eyebrow">A good place to begin</p><h2>Four corners. One big feeling.</h2></div>
-        <a class="text-link" href="services.html">Explore all journeys <span aria-hidden="true">→</span></a>
-      </div>
-      <div class="destination-grid">
-        <a class="destination-card destination-mountain" href="services.html"><span class="card-number">01 / SOUTHWEST</span><div class="card-content"><small>Sea to summit</small><h3>Mount Cameroon</h3><p>Follow the trail to the roof of West Africa.</p></div><span class="card-arrow" aria-hidden="true">↗</span></a>
-        <a class="destination-card destination-coast" href="services.html"><span class="card-number">02 / SOUTH</span><div class="card-content"><small>Slow down by the sea</small><h3>Kribi Coast</h3><p>Waterfalls, warm sand, and long lunches.</p></div><span class="card-arrow" aria-hidden="true">↗</span></a>
-        <a class="destination-card destination-wildlife" href="services.html"><span class="card-number">03 / FAR NORTH</span><div class="card-content"><small>Into the wild</small><h3>Waza National Park</h3><p>Open skies and a world of wildlife.</p></div><span class="card-arrow" aria-hidden="true">↗</span></a>
-      </div>
-    </section>
-
-    <section class="split-feature">
-      <div class="split-image image-forest" role="img" aria-label="Lush green landscape"></div>
-      <div class="split-copy">
-        <p class="eyebrow">Travel that feels like something</p>
-        <h2>The best way in<br>is <em>with someone who calls it home.</em></h2>
-        <p>Our local guides know which turn leads to the view, whose kitchen is open, and when to simply sit back and take it all in. The little things make the whole trip.</p>
-        <a class="button button-dark" href="about.html">Meet Wild Cameroon <span aria-hidden="true">↗</span></a>
+    <section class="hero" id="home">
+      <div class="container">
+        <div class="hero-panel">
+          <div class="hero-copy">
+            <div class="eyebrow"><span class="eyebrow-dot"></span> Your local shopping guide</div>
+            <h1>Find Any Shop in Cameroon</h1>
+            <p>Discover shops near you in Buea, Douala and Yaoundé. Your next local favourite is closer than you think.</p>
+            <form class="search-box" id="searchForm" role="search">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8" stroke="currentColor" stroke-width="1.8"/><path d="m16 16 4.2 4.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+              <label class="sr-only" for="shopSearch">Search for a shop, product or city</label>
+              <input id="shopSearch" type="search" placeholder="Search shops, products or places..." autocomplete="off">
+              <button class="button button-primary" type="submit">Find a shop <span aria-hidden="true">→</span></button>
+            </form>
+            <div class="hero-note">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m5 12 4 4L19 6" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              Find local businesses, all in one place
+            </div>
+          </div>
+          <div class="hero-art" aria-hidden="true">
+            <div class="map-illustration">
+              <div class="map-shape"><div class="map-river"></div><div class="map-path"></div></div>
+              <div class="pin pin-one"><svg viewBox="0 0 24 24" fill="none"><path d="M12 21s7-6.1 7-12a7 7 0 1 0-14 0c0 5.9 7 12 7 12Z" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="9" r="2" stroke="currentColor" stroke-width="2"/></svg></div>
+              <div class="pin pin-two"><svg viewBox="0 0 24 24" fill="none"><path d="M12 21s7-6.1 7-12a7 7 0 1 0-14 0c0 5.9 7 12 7 12Z" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="9" r="2" stroke="currentColor" stroke-width="2"/></svg></div>
+              <span class="map-label label-one">Molyko</span>
+              <span class="map-label label-two">Find your place</span>
+              <div class="floating-card">
+                <span class="floating-card-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M4 10V6l8-3 8 3v4M5 10v10h14V10M3 20h18M9 10v4h6v-4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                <span><strong>Local shops, found</strong><small>Explore your neighbourhood</small></span>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
 
-    <section class="quote-band">
-      <p class="eyebrow">A note to take with you</p>
-      <blockquote>“You arrive for the landscapes. You remember the people.”</blockquote>
-      <p>Cameroon, best experienced up close</p>
+    <section class="section" id="shops">
+      <div class="container">
+        <div class="section-heading">
+          <div>
+            <p class="section-kicker">The local edit</p>
+            <h2>Find a shop you'll love</h2>
+            <p class="section-subtitle">A few great places to get you started.</p>
+          </div>
+        </div>
+        <div class="filter-panel" aria-label="Filter shops">
+          <div class="filter-groups">
+            <label class="filter-group">
+              <span class="filter-label">City</span>
+              <select id="cityFilter" aria-label="Filter by city">
+                <option value="all">All cities</option>
+                <option value="Buea">Buea</option>
+                <option value="Douala">Douala</option>
+                <option value="Yaoundé">Yaoundé</option>
+              </select>
+            </label>
+            <label class="filter-group">
+              <span class="filter-label">Category</span>
+              <select id="categoryFilter" aria-label="Filter by category">
+                <option value="all">All categories</option>
+                <option>Food</option>
+                <option>Fashion</option>
+                <option>Electronics</option>
+                <option>Beauty</option>
+                <option>Grocery</option>
+                <option>Phones</option>
+                <option>Furniture</option>
+              </select>
+            </label>
+          </div>
+          <div class="results-count" id="resultsCount" aria-live="polite"></div>
+        </div>
+        <div class="shop-grid" id="shopGrid" aria-live="polite"></div>
+      </div>
     </section>
 
-    <section class="cta">
-      <p class="eyebrow">Your Cameroon is out there</p>
-      <h2>Somewhere between<br>the map and the moment.</h2>
-      <p>Tell us what moves you. We’ll help you find your way there.</p>
-      <a class="button button-dark" href="contact.html">Start planning <span aria-hidden="true">↗</span></a>
+    <section class="map-section" id="map">
+      <div class="container">
+        <div class="section-heading">
+          <div>
+            <p class="section-kicker">Around the corner</p>
+            <h2>Find Shops Near You</h2>
+            <p class="section-subtitle">Explore local favourites across Buea, Douala and Yaoundé. Tap a pin for shop details.</p>
+          </div>
+        </div>
+        <label class="map-search">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8" stroke="currentColor" stroke-width="1.8"/><path d="m16 16 4.2 4.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          <span class="sr-only">Search shop, area, or product</span>
+          <input id="mapSearch" type="search" placeholder="Search shop, area, or product..." autocomplete="off">
+        </label>
+        <div class="map-filters" role="group" aria-label="Filter map shops by city">
+          <button class="map-filter-btn active" type="button" data-map-city="All" aria-pressed="true">All cities</button>
+          <button class="map-filter-btn" type="button" data-map-city="Buea" aria-pressed="false">Buea</button>
+          <button class="map-filter-btn" type="button" data-map-city="Douala" aria-pressed="false">Douala</button>
+          <button class="map-filter-btn" type="button" data-map-city="Yaoundé" aria-pressed="false">Yaoundé</button>
+        </div>
+        <div class="map-filters" role="group" aria-label="Filter map shops by category">
+          <button class="map-filter-btn active" type="button" data-map-category="All" aria-pressed="true">All</button>
+          <button class="map-filter-btn" type="button" data-map-category="Fashion" aria-pressed="false">Fashion</button>
+          <button class="map-filter-btn" type="button" data-map-category="Electronics" aria-pressed="false">Electronics</button>
+          <button class="map-filter-btn" type="button" data-map-category="Food" aria-pressed="false">Food</button>
+          <button class="map-filter-btn" type="button" data-map-category="Beauty" aria-pressed="false">Beauty</button>
+        </div>
+        <div class="map-frame">
+          <div id="shopMap" role="application" aria-label="Interactive map of example shops in Buea, Douala and Yaoundé"></div>
+        </div>
+        <div class="map-info">
+          <span class="map-results-count" id="mapResultsCount" aria-live="polite">Showing 12 shops across Cameroon</span>
+          <span>Map data © OpenStreetMap contributors</span>
+        </div>
+        <div class="map-legend" aria-label="Map city legend">
+          <span><i class="legend-dot legend-buea"></i>Buea</span>
+          <span><i class="legend-dot legend-douala"></i>Douala</span>
+          <span><i class="legend-dot legend-yaounde"></i>Yaoundé</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="cities-section" id="cities">
+      <div class="container">
+        <div class="section-heading">
+          <div>
+            <p class="section-kicker">Pick your place</p>
+            <h2>Explore popular cities</h2>
+            <p class="section-subtitle">Start close to home, or discover somewhere new.</p>
+          </div>
+        </div>
+        <div class="city-grid" id="cityGrid"></div>
+      </div>
+    </section>
+
+    <section class="how-section" id="about">
+      <div class="container">
+        <div class="section-heading">
+          <div>
+            <p class="section-kicker">Easy as one, two, three</p>
+            <h2>Your next stop, made simple</h2>
+            <p class="section-subtitle">Less searching around. More finding what you need.</p>
+          </div>
+        </div>
+        <div class="steps-grid">
+          <article class="step-card">
+            <span class="step-number">01</span><span class="step-arrow" aria-hidden="true">→</span>
+            <h3>Search your city</h3>
+            <p>Choose Buea, Douala or Yaoundé and search for the shop or product on your mind.</p>
+          </article>
+          <article class="step-card">
+            <span class="step-number">02</span><span class="step-arrow" aria-hidden="true">→</span>
+            <h3>Find a shop</h3>
+            <p>Browse local places by category, check ratings and see where each one is located.</p>
+          </article>
+          <article class="step-card">
+            <span class="step-number">03</span>
+            <h3>Visit or call</h3>
+            <p>Get directions, then visit in person or reach out to the shop directly.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="pricing-section bg-slate-50" id="pricing">
+      <div class="mx-auto max-w-6xl px-6">
+        <div class="mb-10 text-center">
+          <p class="section-kicker">Grow with FindShop</p>
+          <h2 class="text-3xl font-extrabold tracking-tight text-slate-900">Platform Charges</h2>
+          <p class="section-subtitle">Simple plans to help your business get discovered.</p>
+        </div>
+        <div class="grid grid-cols-1 gap-6 md:grid-cols-3">
+          <article class="pricing-card rounded-3xl border border-slate-200 bg-white p-7 shadow-lg">
+            <p class="mb-3 text-xs font-extrabold uppercase tracking-widest text-slate-500">Free</p>
+            <h3 class="text-3xl font-extrabold tracking-tight text-slate-900">0 FCFA<span class="text-sm font-semibold text-slate-500">/month</span></h3>
+            <ul class="pricing-list">
+              <li>List 1 shop</li>
+              <li>Showcase up to 5 products</li>
+              <li>Appear on the map</li>
+            </ul>
+            <a class="pricing-cta inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-300 px-5 py-3 text-sm font-bold text-slate-800 transition hover:bg-slate-50" href="https://wa.me/?text=Hello%20FindShop%20Cameroon%2C%20I%20would%20like%20to%20become%20a%20seller." target="_blank" rel="noopener noreferrer">Get started free</a>
+          </article>
+          <article class="pricing-card pricing-card-popular rounded-3xl bg-white p-7 shadow-xl">
+            <span class="absolute -top-3 right-6 rounded-full bg-orange-500 px-4 py-1.5 text-[10px] font-extrabold uppercase tracking-widest text-white">Most popular</span>
+            <p class="mb-3 text-xs font-extrabold uppercase tracking-widest text-orange-600">Basic</p>
+            <h3 class="text-3xl font-extrabold tracking-tight text-slate-900">5,000 FCFA<span class="text-sm font-semibold text-slate-500">/month</span></h3>
+            <ul class="pricing-list">
+              <li>List 3 shops</li>
+              <li>Showcase up to 50 products</li>
+              <li>Top placement in search</li>
+              <li>WhatsApp support</li>
+            </ul>
+            <a class="pricing-cta inline-flex min-h-11 items-center justify-center rounded-xl bg-slate-900 px-5 py-3 text-sm font-bold text-white transition hover:bg-slate-800" href="https://wa.me/?text=Hello%20FindShop%20Cameroon%2C%20I%20am%20interested%20in%20the%20Basic%20seller%20plan." target="_blank" rel="noopener noreferrer">Choose Basic</a>
+          </article>
+          <article class="pricing-card rounded-3xl border border-slate-200 bg-white p-7 shadow-lg">
+            <p class="mb-3 text-xs font-extrabold uppercase tracking-widest text-slate-500">Premium</p>
+            <h3 class="text-3xl font-extrabold tracking-tight text-slate-900">15,000 FCFA<span class="text-sm font-semibold text-slate-500">/month</span></h3>
+            <ul class="pricing-list">
+              <li>Unlimited shops</li>
+              <li>Unlimited products</li>
+              <li>Featured on the homepage</li>
+              <li>Banner ad placement</li>
+              <li>Priority support</li>
+            </ul>
+            <a class="pricing-cta inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-300 px-5 py-3 text-sm font-bold text-slate-800 transition hover:bg-slate-50" href="https://wa.me/?text=Hello%20FindShop%20Cameroon%2C%20I%20am%20interested%20in%20the%20Premium%20seller%20plan." target="_blank" rel="noopener noreferrer">Choose Premium</a>
+          </article>
+        </div>
+        <div class="commission-note mt-8 bg-blue-50 px-6 py-5 text-center text-sm leading-6 text-slate-700">
+          <strong class="text-slate-900">Commission:</strong> FindShop takes 5% commission on each order paid online. No commission on cash / in-store payments.
+        </div>
+        <div class="mt-7 text-center">
+          <a class="button button-primary inline-flex" href="https://wa.me/?text=Hello%20FindShop%20Cameroon%2C%20I%20would%20like%20to%20become%20a%20seller." target="_blank" rel="noopener noreferrer">Become a Seller <span aria-hidden="true">↗</span></a>
+          <p class="mt-3 text-xs text-slate-500">Opens WhatsApp with a ready-to-send message.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="owner-section">
+      <div class="container">
+        <div class="owner-panel">
+          <div class="owner-copy">
+            <p class="section-kicker">Made for local business</p>
+            <h2>Own a shop? Add your shop for free</h2>
+            <p>Help more people discover your business and become part of the local guide.</p>
+          </div>
+          <button class="button button-primary add-shop-trigger" type="button">Add your shop <span aria-hidden="true">→</span></button>
+        </div>
+      </div>
+    </section>
+
+    <section class="feedback-section" id="feedback">
+      <div class="container">
+        <div class="feedback-panel">
+          <div class="feedback-copy">
+            <p class="section-kicker">Your experience matters</p>
+            <h2>Share your feedback</h2>
+            <p>Tell us what worked, what you couldn't find, or how FindShop could serve you better.</p>
+            <div class="feedback-rating" role="group" aria-label="Choose a rating">
+              <span class="feedback-rating-label">Rating</span>
+              <button class="star-button" type="button" data-rating="1" aria-label="1 star">★</button>
+              <button class="star-button" type="button" data-rating="2" aria-label="2 stars">★</button>
+              <button class="star-button" type="button" data-rating="3" aria-label="3 stars">★</button>
+              <button class="star-button" type="button" data-rating="4" aria-label="4 stars">★</button>
+              <button class="star-button" type="button" data-rating="5" aria-label="5 stars">★</button>
+            </div>
+          </div>
+          <div>
+            <form class="feedback-form" id="feedbackForm">
+              <div class="feedback-fields">
+                <label for="feedbackName">Your name
+                  <input id="feedbackName" name="name" required maxlength="50" placeholder="Name or nickname">
+                </label>
+                <label for="feedbackEmail">Email <span style="color:#9aa5b1">(optional)</span>
+                  <input id="feedbackEmail" name="email" type="email" maxlength="100" placeholder="you@example.com">
+                </label>
+              </div>
+              <label for="feedbackComment">Your comment
+                <textarea id="feedbackComment" name="comment" required minlength="4" maxlength="500" placeholder="Write your feedback here..."></textarea>
+              </label>
+              <input id="feedbackRating" name="rating" type="hidden" value="0">
+              <button class="button button-primary" type="submit">Send feedback <span aria-hidden="true">→</span></button>
+            </form>
+            <div class="feedback-list" id="feedbackList" aria-live="polite"></div>
+          </div>
+        </div>
+      </div>
     </section>
   </main>
 
   <footer class="site-footer">
-    <div class="shell">
-      <div class="footer-top">
-        <div class="footer-brand"><a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">✳</span> WILD CAMEROON</a><p>Thoughtful journeys, made with local people, across a country that has a little bit of everything.</p></div>
-        <div class="footer-links">
-          <div class="footer-col"><strong>Explore</strong><a href="index.html">Home</a><a href="about.html">About</a><a href="services.html">Services</a></div>
-          <div class="footer-col"><strong>Plan</strong><a href="contact.html">Contact us</a><a href="contact.html#travel-details">Travel details</a></div>
-        </div>
+    <div class="container">
+      <div class="footer-main">
+        <a class="brand footer-brand" href="#home" aria-label="FindShop Cameroon home">
+          <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M12 21s7-6.1 7-12a7 7 0 1 0-14 0c0 5.9 7 12 7 12Z" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="9" r="2.4" stroke="currentColor" stroke-width="2"/></svg></span>
+          <span>FindShop <span>Cameroon</span></span>
+
+
+        </a>
+        <nav class="footer-links" aria-label="Footer navigation">
+          <a href="#about">About</a>
+          <a href="#map">Map</a>
+          <a href="#pricing">Pricing</a>
+          <a href="#feedback">Feedback</a>
+          <a href="login.html">Log in</a>
+          <a href="registration.html">Register</a>
+          <a href="#add-shop" class="add-shop-trigger">Contact</a>
+          <a href="https://wa.me/?text=Hello%20FindShop%20Cameroon" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+          <a href="#shops">Browse shops</a>
+        </nav>
       </div>
-      <div class="footer-bottom"><span>© 2026 Wild Cameroon. Made for the curious.</span><span>Made with care, in Cameroon.</span></div>
+      <div class="footer-bottom">
+        <span>© 2026 FindShop Cameroon. Discover local.</span>
+        <span>Made for the places we call home.</span>
+      </div>
     </div>
   </footer>
+
+  <div class="modal-backdrop" id="shopModal" role="presentation">
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <button class="modal-close" id="modalClose" type="button" aria-label="Close form">×</button>
+      <p class="section-kicker">Join the local guide</p>
+      <h2 id="modalTitle">Add your shop</h2>
+      <p>Share a few details about your business and we’ll get your listing started.</p>
+      <form class="shop-form" id="addShopForm">
+        <label>Shop name<input name="shopName" required placeholder="e.g. Molyko Market"></label>
+        <div class="form-row">
+          <label>City<select name="city" required><option value="">Choose a city</option><option>Buea</option><option>Douala</option><option>Yaoundé</option></select></label>
+          <label>Category<select name="category" required><option value="">Choose one</option><option>Food</option><option>Fashion</option><option>Electronics</option><option>Beauty</option><option>Grocery</option><option>Phones</option><option>Furniture</option></select></label>
+        </div>
+        <label>Your contact number<input name="phone" type="tel" required placeholder="+237 6XX XXX XXX"></label>
+        <p class="form-note">This demo form doesn’t send or publish listings yet. Your details stay in this browser.</p>
+        <button class="button button-primary" type="submit">Prepare my listing <span aria-hidden="true">→</span></button>
+      </form>
+    </section>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script>
+    const shops = [
+      { name: "Mountain Fresh Market", category: "Food", city: "Buea", quarter: "Molyko", rating: "4.8", reviews: 26, open: true, image: "photo-1542838132-92c53300491e", alt: "Fresh produce at a local market", products: "fresh produce fruit vegetables local market" },
+      { name: "Muna & Co.", category: "Fashion", city: "Buea", quarter: "Molyko", rating: "4.6", reviews: 18, open: true, image: "photo-1483985988355-763728e1935b", alt: "Fashion shopping and clothing", products: "clothing outfits dresses shoes style" },
+      { name: "Tech Haven", category: "Electronics", city: "Buea", quarter: "Molyko", rating: "4.7", reviews: 31, open: false, image: "photo-1519389950473-47ba0277781c", alt: "Computers and electronics on a desk", products: "laptops computers accessories electronics" },
+      { name: "Bonamoussadi Beauty Studio", category: "Beauty", city: "Douala", quarter: "Bonamoussadi", rating: "4.9", reviews: 42, open: true, image: "photo-1522335789203-aabd1fc54bc9", alt: "Beauty and makeup products", products: "makeup skincare beauty cosmetics" },
+      { name: "Akwa Pantry", category: "Grocery", city: "Douala", quarter: "Akwa", rating: "4.5", reviews: 22, open: true, image: "photo-1542838132-92c53300491e", alt: "A colorful grocery market", products: "groceries pantry household essentials" },
+      { name: "Mobile Hub", category: "Phones", city: "Douala", quarter: "Akwa", rating: "4.7", reviews: 35, open: true, image: "photo-1511707171634-5f897ff02aa9", alt: "Smartphone close-up", products: "phones smartphones mobile accessories" },
+      { name: "La Maison Moderne", category: "Furniture", city: "Yaoundé", quarter: "Bastos", rating: "4.6", reviews: 16, open: false, image: "photo-1600210492486-724fe5c67fb0", alt: "Modern furniture in a living room", products: "furniture home decor sofa tables" },
+      { name: "Chez Mama Kitchen", category: "Food", city: "Yaoundé", quarter: "Mokolo", rating: "4.8", reviews: 38, open: true, image: "photo-1555939594-58d7cb561ad1", alt: "A freshly prepared meal", products: "restaurant local food meals takeaway" },
+      { name: "Yaoundé Style House", category: "Fashion", city: "Yaoundé", quarter: "Centre-ville", rating: "4.5", reviews: 20, open: true, image: "photo-1485230895905-ec40ba36b9bc", alt: "Clothing boutique and fashion", products: "fashion clothing boutique accessories" }
+    ];
+
+    const pinIcon = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 21s7-6.1 7-12a7 7 0 1 0-14 0c0 5.9 7 12 7 12Z" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="9" r="2" stroke="currentColor" stroke-width="1.8"/></svg>';
+    const mapIcon = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3V6Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M9 3v15m6-12v15" stroke="currentColor" stroke-width="1.7"/></svg>';
+    const phoneIcon = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 3h3l2 5-2 1.5a15 15 0 0 0 4.5 4.5L16 12l5 2v3c0 1.1-.9 2-2 2C10 19 5 14 5 5c0-1.1.9-2 2-2Z" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    const messageIcon = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 11.5a7.5 7.5 0 0 1-11.2 6.5L4 19l1-4.1A7.5 7.5 0 1 1 20 11.5Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M9 9.5c.6 1.7 1.8 2.9 3.5 3.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>';
+    const cityPhotos = {
+      Buea: "photo-1500530855697-b586d89ba3ee",
+      Douala: "photo-1519501025264-65ba15a82390",
+      "Yaoundé": "photo-1519608487953-e999c86e7455"
+    };
+    const locatorShops = [
+      { name: "Marché Central - Douala", city: "Douala", category: "Food", area: "Marché Central", phone: "+237 6XX XXX XXX (demo contact)", products: "market groceries produce fruit vegetables", coordinates: [4.0484, 9.7042] },
+      { name: "Akwa Fashion Shop - Akwa", city: "Douala", category: "Fashion", area: "Akwa", phone: "+237 6XX XXX XXX (demo contact)", products: "clothing dresses shoes boutique style", coordinates: [4.0492, 9.6995] },
+      { name: "Deido Electronics - Deido", city: "Douala", category: "Electronics", area: "Deido", phone: "+237 6XX XXX XXX (demo contact)", products: "electronics laptops computers accessories", coordinates: [4.0663, 9.7064] },
+      { name: "Bonanjo Phone Market - Bonanjo", city: "Douala", category: "Electronics", area: "Bonanjo", phone: "+237 6XX XXX XXX (demo contact)", products: "phones smartphones mobile accessories", coordinates: [4.0156, 9.7043] },
+      { name: "Ndokoti Food Market - Ndokoti", city: "Douala", category: "Food", area: "Ndokoti", phone: "+237 6XX XXX XXX (demo contact)", products: "food groceries market fresh produce", coordinates: [4.0611, 9.7517] },
+      { name: "Bali Beauty Shop - Bali", city: "Douala", category: "Beauty", area: "Bali", phone: "+237 6XX XXX XXX (demo contact)", products: "beauty makeup skincare cosmetics", coordinates: [4.0261, 9.6921] },
+      { name: "Molyko Fresh Market - Buea", city: "Buea", category: "Food", area: "Molyko", phone: "+237 6XX XXX XXX (demo contact)", products: "market groceries produce fresh food", coordinates: [4.1548, 9.2942] },
+      { name: "Mountain View Fashion - Molyko", city: "Buea", category: "Fashion", area: "Molyko", phone: "+237 6XX XXX XXX (demo contact)", products: "clothing dresses shoes boutique", coordinates: [4.1561, 9.3004] },
+      { name: "Buea Tech Corner - Buea Town", city: "Buea", category: "Electronics", area: "Buea Town", phone: "+237 6XX XXX XXX (demo contact)", products: "electronics phones laptops accessories", coordinates: [4.1576, 9.2355] },
+      { name: "Mokolo Food Market - Yaoundé", city: "Yaoundé", category: "Food", area: "Mokolo", phone: "+237 6XX XXX XXX (demo contact)", products: "market groceries produce local food", coordinates: [3.8672, 11.5168] },
+      { name: "Bastos Fashion House - Yaoundé", city: "Yaoundé", category: "Fashion", area: "Bastos", phone: "+237 6XX XXX XXX (demo contact)", products: "fashion clothing boutique dresses", coordinates: [3.8953, 11.5176] },
+      { name: "Centre-ville Beauty Shop - Yaoundé", city: "Yaoundé", category: "Beauty", area: "Centre-ville", phone: "+237 6XX XXX XXX (demo contact)", products: "beauty cosmetics makeup skincare", coordinates: [3.8624, 11.5203] }
+    ];
+
+    const shopGrid = document.getElementById("shopGrid");
+    const cityFilter = document.getElementById("cityFilter");
+    const categoryFilter = document.getElementById("categoryFilter");
+    const searchInput = document.getElementById("shopSearch");
+    const resultsCount = document.getElementById("resultsCount");
+    const toast = document.getElementById("toast");
+    let toastTimer;
+
+    function showToast(message) {
+      toast.textContent = message;
+      toast.classList.add("visible");
+      window.clearTimeout(toastTimer);
+      toastTimer = window.setTimeout(() => toast.classList.remove("visible"), 3600);
+    }
+
+    function normalizeText(value) {
+      return value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase();
+    }
+
+    function getVisibleShops() {
+      const city = cityFilter.value;
+      const category = categoryFilter.value;
+      const query = normalizeText(searchInput.value.trim());
+      return shops.filter((shop) => {
+        const searchable = normalizeText(`${shop.name} ${shop.category} ${shop.city} ${shop.quarter} ${shop.products}`);
+        return (city === "all" || shop.city === city)
+          && (category === "all" || shop.category === category)
+          && (!query || searchable.includes(query));
+      });
+    }
+
+    function renderShops() {
+      const visibleShops = getVisibleShops();
+      resultsCount.innerHTML = `Showing <strong>${visibleShops.length}</strong> of ${shops.length} shops`;
+      if (!visibleShops.length) {
+        shopGrid.innerHTML = '<div class="empty-state"><strong>No shops found just yet</strong>Try a different search or clear your filters.<br><button type="button" id="clearFilters">Clear search and filters</button></div>';
+        document.getElementById("clearFilters").addEventListener("click", clearFilters);
+        return;
+      }
+
+      shopGrid.innerHTML = visibleShops.map((shop) => {
+        const mapQuery = encodeURIComponent(`${shop.quarter}, ${shop.city}, Cameroon`);
+        return `
+          <article class="shop-card">
+            <div class="shop-image">
+              <img src="https://images.unsplash.com/${shop.image}?auto=format&fit=crop&w=800&q=80" alt="${shop.alt}" loading="lazy">
+              <span class="image-tag">${shop.category}</span>
+              <span class="city-tag">${pinIcon}${shop.city}</span>
+            </div>
+            <div class="shop-content">
+              <div class="shop-title-row">
+                <h3>${shop.name}</h3>
+                <span class="status ${shop.open ? "open" : "closed"}">${shop.open ? "Open now" : "Closed"}</span>
+              </div>
+              <div class="shop-location">${pinIcon}<span>${shop.quarter} · ${shop.city}</span></div>
+              <div class="shop-meta">
+                <span class="rating">★ ${shop.rating} <span>(${shop.reviews} reviews)</span></span>
+                <span class="product-hint">Local favourite</span>
+              </div>
+              <div class="shop-actions">
+                <a class="shop-action map-action" href="https://www.google.com/maps/search/?api=1&query=${mapQuery}" target="_blank" rel="noopener noreferrer">${mapIcon} View on Map</a>
+                <button class="shop-action contact-action" type="button" data-shop="${shop.name}" data-method="Call">${phoneIcon} Call</button>
+                <button class="shop-action contact-action" type="button" data-shop="${shop.name}" data-method="WhatsApp">${messageIcon} WhatsApp</button>
+              </div>
+            </div>
+          </article>`;
+      }).join("");
+
+      shopGrid.querySelectorAll(".contact-action").forEach((button) => {
+        button.addEventListener("click", () => showToast(`${button.dataset.method} details for ${button.dataset.shop} aren't available in this demo listing yet.`));
+      });
+    }
+
+    function renderCities() {
+      const cityGrid = document.getElementById("cityGrid");
+      cityGrid.innerHTML = Object.keys(cityPhotos).map((city) => {
+        const count = shops.filter((shop) => shop.city === city).length;
+        const background = `linear-gradient(0deg, rgba(10,33,22,.15), rgba(10,33,22,.15)), url("https://images.unsplash.com/${cityPhotos[city]}?auto=format&fit=crop&w=900&q=80")`;
+        return `<button class="city-card" type="button" data-city="${city}" style="background-image:${background}" aria-label="Show ${count} shops in ${city}">
+          <span class="city-small">Cameroon</span>
+          <strong>${city}</strong>
+          <span class="city-count"><span>${count} local shops</span><span class="arrow-circle" aria-hidden="true">→</span></span>
+        </button>`;
+      }).join("");
+      cityGrid.querySelectorAll(".city-card").forEach((button) => {
+        button.addEventListener("click", () => {
+          cityFilter.value = button.dataset.city;
+          categoryFilter.value = "all";
+          searchInput.value = "";
+          renderShops();
+          document.getElementById("shops").scrollIntoView({ behavior: "smooth" });
+        });
+      });
+    }
+
+    function clearFilters() {
+      cityFilter.value = "all";
+      categoryFilter.value = "all";
+      searchInput.value = "";
+      renderShops();
+    }
+
+    const shopMap = L.map("shopMap", { scrollWheelZoom: false }).setView([4.0511, 9.7679], 7);
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      maxZoom: 19,
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+    }).addTo(shopMap);
+    const locatorLayer = L.layerGroup().addTo(shopMap);
+    const mapSearch = document.getElementById("mapSearch");
+    const mapResultsCount = document.getElementById("mapResultsCount");
+    let activeMapCategory = "All";
+    let activeMapCity = "All";
+    const mapCityColors = { Buea: "#2873a6", Douala: "#f28c28", "Yaoundé": "#17324f" };
+
+    function renderMapShops(shouldFit = false) {
+      const queryTerms = normalizeText(mapSearch.value.trim()).split(/\s+/).filter(Boolean);
+      const matchingShops = locatorShops.filter((shop) => {
+        const searchable = normalizeText(`${shop.name} ${shop.city} ${shop.category} ${shop.area} ${shop.products}`);
+        return (activeMapCity === "All" || shop.city === activeMapCity)
+          && (activeMapCategory === "All" || shop.category === activeMapCategory)
+          && queryTerms.every((term) => searchable.includes(term));
+      });
+
+      locatorLayer.clearLayers();
+      matchingShops.forEach((shop) => {
+        const popup = `<strong>${shop.name}</strong><br><span class="map-popup-category">${shop.category}</span> · ${shop.area}, ${shop.city}<br>Phone: ${shop.phone}`;
+        L.circleMarker(shop.coordinates, {
+          radius: 9,
+          color: "#ffffff",
+          weight: 3,
+          fillColor: mapCityColors[shop.city],
+          fillOpacity: 1
+        }).bindPopup(popup).addTo(locatorLayer);
+      });
+      const locationLabel = activeMapCity === "All" ? "across Cameroon" : `in ${activeMapCity}`;
+      mapResultsCount.textContent = `Showing ${matchingShops.length} of ${locatorShops.length} shops ${locationLabel}`;
+      if (shouldFit && matchingShops.length) {
+        shopMap.fitBounds(L.latLngBounds(matchingShops.map((shop) => shop.coordinates)), {
+          padding: [28, 28],
+          maxZoom: activeMapCity === "All" ? 7 : 12
+        });
+      }
+    }
+
+    document.querySelectorAll("[data-map-city]").forEach((button) => {
+      button.addEventListener("click", () => {
+        activeMapCity = button.dataset.mapCity;
+        document.querySelectorAll("[data-map-city]").forEach((filterButton) => {
+          const isActive = filterButton === button;
+          filterButton.classList.toggle("active", isActive);
+          filterButton.setAttribute("aria-pressed", String(isActive));
+        });
+        renderMapShops(true);
+      });
+    });
+    document.querySelectorAll("[data-map-category]").forEach((button) => {
+      button.addEventListener("click", () => {
+        activeMapCategory = button.dataset.mapCategory;
+        document.querySelectorAll("[data-map-category]").forEach((filterButton) => {
+          const isActive = filterButton === button;
+          filterButton.classList.toggle("active", isActive);
+          filterButton.setAttribute("aria-pressed", String(isActive));
+        });
+        renderMapShops(activeMapCity !== "All");
+      });
+    });
+    mapSearch.addEventListener("input", renderMapShops);
+    renderMapShops(true);
+    window.setTimeout(() => shopMap.invalidateSize(), 150);
+
+    cityFilter.addEventListener("change", renderShops);
+    categoryFilter.addEventListener("change", renderShops);
+    searchInput.addEventListener("input", renderShops);
+    document.getElementById("searchForm").addEventListener("submit", (event) => {
+      event.preventDefault();
+      renderShops();
+      document.getElementById("shops").scrollIntoView({ behavior: "smooth" });
+    });
+
+    const shopModal = document.getElementById("shopModal");
+    const shopNameInput = shopModal.querySelector('[name="shopName"]');
+    function openShopModal(event) {
+      if (event) event.preventDefault();
+      shopModal.classList.add("open");
+      document.body.style.overflow = "hidden";
+      window.setTimeout(() => shopNameInput.focus(), 0);
+      document.getElementById("mainNav").classList.remove("open");
+      document.getElementById("menuToggle").setAttribute("aria-expanded", "false");
+    }
+    function closeShopModal() {
+      shopModal.classList.remove("open");
+      document.body.style.overflow = "";
+    }
+    document.querySelectorAll(".add-shop-trigger").forEach((trigger) => trigger.addEventListener("click", openShopModal));
+    document.getElementById("modalClose").addEventListener("click", closeShopModal);
+    shopModal.addEventListener("click", (event) => {
+      if (event.target === shopModal) closeShopModal();
+    });
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && shopModal.classList.contains("open")) closeShopModal();
+    });
+    document.getElementById("addShopForm").addEventListener("submit", (event) => {
+      event.preventDefault();
+      const shopName = new FormData(event.currentTarget).get("shopName").toString().trim();
+      closeShopModal();
+      event.currentTarget.reset();
+      showToast(`Thanks! “${shopName}” is ready to be added when listing submissions are connected.`);
+    });
+
+    const feedbackForm = document.getElementById("feedbackForm");
+    const feedbackRating = document.getElementById("feedbackRating");
+    const feedbackList = document.getElementById("feedbackList");
+    const starButtons = document.querySelectorAll(".star-button");
+
+    function setFeedbackRating(rating) {
+      feedbackRating.value = String(rating);
+      starButtons.forEach((button) => {
+        const selected = Number(button.dataset.rating) <= rating;
+        button.classList.toggle("active", selected);
+        button.setAttribute("aria-pressed", String(button.dataset.rating === String(rating)));
+      });
+    }
+
+    starButtons.forEach((button) => {
+      button.setAttribute("aria-pressed", "false");
+      button.addEventListener("click", () => setFeedbackRating(Number(button.dataset.rating)));
+    });
+
+    async function renderFeedback() {
+      const { data: feedback, error } = await window.supabaseClients
+        .from("feedback")
+        .select("name, comment, rating")
+        .order("created_at", { ascending: false })
+        .limit(3);
+      if (error) {
+        feedbackList.textContent = "Comments could not be loaded.";
+        showToast("Unable to load feedback right now.");
+        return;
+      }
+      feedbackList.replaceChildren();
+      if (!feedback.length) {
+        const empty = document.createElement("p");
+        empty.className = "feedback-empty";
+        empty.textContent = "No comments yet. Be the first to share your experience.";
+        feedbackList.appendChild(empty);
+        return;
+      }
+      feedback.forEach((item) => {
+        const card = document.createElement("article");
+        card.className = "feedback-item";
+        const head = document.createElement("div");
+        head.className = "feedback-item-head";
+        const name = document.createElement("strong");
+        name.textContent = item.name;
+        const stars = document.createElement("span");
+        stars.className = "feedback-item-stars";
+        stars.setAttribute("aria-label", `${item.rating} out of 5 stars`);
+        stars.textContent = "★".repeat(item.rating || 0) + "☆".repeat(5 - (item.rating || 0));
+        const comment = document.createElement("p");
+        comment.textContent = item.comment;
+        head.append(name, stars);
+        card.append(head, comment);
+        feedbackList.appendChild(card);
+      });
+    }
+
+    feedbackForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const formData = new FormData(feedbackForm);
+      const rating = Number(feedbackRating.value);
+      const entry = {
+        name: formData.get("name").toString().trim(),
+        email: formData.get("email").toString().trim(),
+        comment: formData.get("comment").toString().trim(),
+        rating
+      };
+      if (!entry.name || entry.comment.length < 4) return;
+
+      const { error } = await window.supabaseClients
+        .from("feedback")
+        .insert([entry]);
+      if (error) {
+        showToast("Your feedback was not saved. Please try again.");
+        return;
+      }
+
+      feedbackForm.reset();
+      setFeedbackRating(0);
+      await renderFeedback();
+      showToast(rating
+        ? `Thanks, ${entry.name}! Your ${rating}-star feedback was saved.`
+        : `Thanks, ${entry.name}! Your comment was saved.`);
+    });
+
+    const menuToggle = document.getElementById("menuToggle");
+    const mainNav = document.getElementById("mainNav");
+    menuToggle.addEventListener("click", () => {
+      const expanded = menuToggle.getAttribute("aria-expanded") === "true";
+      menuToggle.setAttribute("aria-expanded", String(!expanded));
+      mainNav.classList.toggle("open", !expanded);
+    });
+    mainNav.querySelectorAll("a").forEach((link) => link.addEventListener("click", () => {
+      mainNav.classList.remove("open");
+      menuToggle.setAttribute("aria-expanded", "false");
+    }));
+
+    renderShops();
+    renderCities();
+  </script>
 </body>
 </html>

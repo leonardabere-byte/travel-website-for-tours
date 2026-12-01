@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#17324f">
+  <meta name="description" content="Create your FindShop Cameroon account.">
+  <title>Create an account — FindShop Cameroon</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root { color-scheme: light; }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; color: #172a3d; background: #f4f7fb; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    .page-glow { background: radial-gradient(circle at 12% 18%, rgba(242,140,40,.11), transparent 25%), radial-gradient(circle at 93% 85%, rgba(23,50,79,.09), transparent 30%), #f4f7fb; }
+    .form-field { width: 100%; min-height: 47px; border: 1px solid #dfe6ee; border-radius: 12px; padding: 0 14px; outline: none; background: white; color: #172a3d; font-size: 13px; transition: border-color .2s, box-shadow .2s; }
+    .form-field:focus { border-color: #f28c28; box-shadow: 0 0 0 3px rgba(242,140,40,.13); }
+    .label { display: block; margin-bottom: 7px; color: #35485d; font-size: 11px; font-weight: 750; }
+    .toast { position: fixed; right: 20px; bottom: 20px; z-index: 20; max-width: calc(100% - 40px); padding: 14px 17px; border-radius: 12px; color: white; background: #17324f; box-shadow: 0 12px 30px rgba(23,50,79,.2); font-size: 12px; line-height: 1.5; }
+    @media (max-width: 640px) { .form-panel { padding: 23px !important; } }
+  </style>
+</head>
+<body class="page-glow">
+  <header class="mx-auto flex max-w-6xl items-center justify-between px-6 py-5">
+    <a class="flex items-center gap-2.5 font-extrabold tracking-tight text-slate-900" href="index.html">
+      <span class="grid h-10 w-10 place-items-center rounded-xl bg-slate-900 text-orange-400" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M12 21s7-6.1 7-12a7 7 0 1 0-14 0c0 5.9 7 12 7 12Z" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="9" r="2.4" stroke="currentColor" stroke-width="2"/></svg>
+      </span>
+      <span>FindShop <span class="text-orange-600">Cameroon</span></span>
+    </a>
+    <a class="text-sm font-bold text-slate-600 transition hover:text-orange-600" href="login.html">Already have an account? <span class="text-slate-900">Log in</span></a>
+  </header>
+
+  <main class="mx-auto grid max-w-6xl items-stretch gap-6 px-6 pb-12 pt-3 lg:grid-cols-[.9fr_1.1fr]">
+    <aside class="relative hidden min-h-[710px] overflow-hidden rounded-[30px] bg-slate-900 p-10 text-white shadow-2xl lg:flex lg:flex-col lg:justify-between">
+      <div class="absolute -right-28 -top-28 h-80 w-80 rounded-full border border-white/10"></div>
+      <div class="absolute -bottom-36 -left-24 h-96 w-96 rounded-full border border-orange-400/20"></div>
+      <div class="relative z-10">
+        <span class="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-4 py-2 text-[10px] font-extrabold uppercase tracking-[.18em] text-orange-200">Your neighbourhood, connected</span>
+        <h1 class="mt-8 max-w-sm text-5xl font-black leading-[1.05] tracking-tight">Make local your first choice.</h1>
+        <p class="mt-5 max-w-sm text-sm leading-7 text-slate-300">Create a FindShop account to discover great places or bring your business to more people in Cameroon.</p>
+        <div class="mt-10 grid gap-3">
+          <div class="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/[.07] p-4">
+            <span class="grid h-10 w-10 place-items-center rounded-xl bg-orange-400/15 text-orange-300">01</span>
+            <span><strong class="block text-sm">Find nearby shops</strong><small class="mt-1 block text-xs text-slate-400">Search in Buea, Douala and Yaoundé</small></span>
+          </div>
+          <div class="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/[.07] p-4">
+            <span class="grid h-10 w-10 place-items-center rounded-xl bg-orange-400/15 text-orange-300">02</span>
+            <span><strong class="block text-sm">Grow a local business</strong><small class="mt-1 block text-xs text-slate-400">Help customers discover your shop</small></span>
+          </div>
+        </div>
+      </div>
+      <div class="relative z-10 rounded-2xl border border-orange-300/20 bg-orange-400/10 p-5">
+        <div class="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-orange-200">
+          <span class="grid h-7 w-7 place-items-center rounded-lg bg-orange-400 text-slate-950">M</span>
+          Seller payments · MTN MoMo
+        </div>
+        <p class="mt-3 text-xs text-slate-300">Payment number</p>
+        <p class="mt-1 text-2xl font-black tracking-[.12em]">651 859 258</p>
+        <p class="mt-2 text-[10px] leading-5 text-slate-400">Payment collection and verification are not connected in this demo. Confirm the recipient before sending money. Never share your PIN or OTP.</p>
+      </div>
+    </aside>
+
+    <section class="form-panel rounded-[28px] border border-slate-200 bg-white p-8 shadow-xl shadow-slate-900/5 sm:p-10">
+      <div class="mb-7">
+        <p class="text-[10px] font-extrabold uppercase tracking-[.2em] text-orange-600">Join FindShop</p>
+        <h2 class="mt-2 text-3xl font-black tracking-tight text-slate-900">Create your account</h2>
+        <p class="mt-2 text-sm leading-6 text-slate-500">A few details and you're ready to explore.</p>
+      </div>
+
+      <form id="registerForm" class="space-y-4">
+        <div>
+          <label class="label" for="fullName">Full name</label>
+          <input class="form-field" id="fullName" name="fullName" autocomplete="name" required placeholder="Your full name">
+        </div>
+        <div class="grid gap-4 sm:grid-cols-2">
+          <div>
+            <label class="label" for="email">Email address</label>
+            <input class="form-field" id="email" name="email" type="email" autocomplete="email" required placeholder="you@example.com">
+          </div>
+          <div>
+            <label class="label" for="phone">Mobile number</label>
+            <input class="form-field" id="phone" name="phone" type="tel" autocomplete="tel" required placeholder="+237 6XX XXX XXX">
+          </div>
+        </div>
+        <div>
+          <label class="label" for="accountType">I’m joining as a</label>
+          <select class="form-field" id="accountType" name="accountType" required>
+            <option value="shopper">Shopper</option>
+            <option value="seller">Shop owner / seller</option>
+          </select>
+        </div>
+        <div class="grid gap-4 sm:grid-cols-2">
+          <div>
+            <label class="label" for="password">Create password</label>
+            <input class="form-field" id="password" name="password" type="password" autocomplete="new-password" minlength="8" required placeholder="At least 8 characters">
+          </div>
+          <div>
+            <label class="label" for="confirmPassword">Confirm password</label>
+            <input class="form-field" id="confirmPassword" name="confirmPassword" type="password" autocomplete="new-password" minlength="8" required placeholder="Repeat password">
+          </div>
+        </div>
+        <label class="flex items-start gap-2.5 py-1 text-xs leading-5 text-slate-500">
+          <input class="mt-1 accent-orange-500" type="checkbox" required>
+          <span>I agree to the FindShop terms and understand this preview does not create or store accounts.</span>
+        </label>
+        <button class="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-orange-500 px-5 text-sm font-extrabold text-white shadow-lg shadow-orange-500/20 transition hover:-translate-y-0.5 hover:bg-orange-600" type="submit">Create account <span aria-hidden="true">→</span></button>
+      </form>
+
+      <div class="mt-6 rounded-2xl border border-orange-100 bg-orange-50 p-4 lg:hidden">
+        <p class="text-[10px] font-extrabold uppercase tracking-wider text-orange-800">Seller payments · MTN MoMo</p>
+        <p class="mt-1 text-xl font-black tracking-widest text-slate-900">651 859 258</p>
+        <p class="mt-2 text-[10px] leading-5 text-slate-600">Payment collection is not connected in this demo. Confirm the recipient before sending money; never share your PIN or OTP.</p>
+      </div>
+      <p class="mt-6 text-center text-xs text-slate-500">Already have an account? <a class="font-extrabold text-slate-900 underline decoration-orange-400 underline-offset-4" href="login.html">Log in</a></p>
+      <a class="mt-6 block text-center text-[11px] font-bold text-slate-400 transition hover:text-slate-700" href="index.html">← Back to FindShop</a>
+    </section>
+  </main>
+
+  <div id="notice" class="toast hidden" role="status" aria-live="polite"></div>
+  <script>
+    const form = document.getElementById("registerForm");
+    const notice = document.getElementById("notice");
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const password = document.getElementById("password").value;
+      const confirmation = document.getElementById("confirmPassword").value;
+      if (password !== confirmation) {
+        document.getElementById("confirmPassword").setCustomValidity("Passwords do not match.");
+        document.getElementById("confirmPassword").reportValidity();
+        return;
+      }
+      document.getElementById("confirmPassword").setCustomValidity("");
+      notice.textContent = "Registration preview only — connect an authentication service to create your account.";
+      notice.classList.remove("hidden");
+    });
+    document.getElementById("confirmPassword").addEventListener("input", (event) => event.currentTarget.setCustomValidity(""));
+  </script>
+</body>
+</html>
